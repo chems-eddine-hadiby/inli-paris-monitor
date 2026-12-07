@@ -17,6 +17,8 @@ jobs:
   parser-tests:
     runs-on: ubuntu-latest
     steps:
+      - name: Configure Git for this repository format
+        run: git config --global init.defaultObjectFormat sha256
       - name: Check out repository
         uses: actions/checkout@v4
         with:
@@ -34,6 +36,8 @@ jobs:
     needs: parser-tests
     runs-on: ubuntu-latest
     steps:
+      - name: Configure Git for this repository format
+        run: git config --global init.defaultObjectFormat sha256
       - name: Check out repository
         uses: actions/checkout@v4
         with:
