@@ -1,0 +1,72 @@
+name: Inli Paris new-listing alerts
+
+on:
+  schedule:
+    # Run every 15 minutes, every day, including weekends.
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+    inputs:
+      max_rent_eur:
+        description: "Optional maximum monthly rent in EUR (leave blank for no price filter)"
+        required: false
+        type: string
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: inli-paris-monitor
+  cancel-in-progress: false
+
+jobs:
+  parser-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install --no-cache-dir requests
+      - name: Run parser validation tests
+        run: python -m unittest discover -s tests -v
+
+  check-listings:
+    needs: parser-tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install --no-cache-dir requests
+      - name: Check In'li listings and send alerts
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          EMAIL_FROM: ${{ secrets.EMAIL_FROM }}
+          ALERT_EMAIL: chemsseddine.hadiby@gmail.com
+          MAX_RENT_EUR: ${{ github.event.inputs.max_rent_eur || vars.MAX_RENT_EUR || '' }}
+        run: python monitor_inli.py
+      - name: Save listing and delivery history
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for file in data/inli_seen.json data/email_delivery.json; do
+            if [ -f "$file" ]; then
+              git add "$file"
+            fi
+          done
+          if ! git diff --cached --quiet; then
+            git commit -m "Update In'li listing and email delivery history"
+            git push
+          else
+            echo "No history changes."
+          fi
