@@ -5,12 +5,6 @@ on:
     # Run every 15 minutes, every day, including weekends.
     - cron: "*/15 * * * *"
   workflow_dispatch:
-    inputs:
-      max_rent_eur:
-        description: "Optional maximum monthly rent in EUR (leave blank for no price filter)"
-        required: false
-        type: string
-        default: ""
 
 permissions:
   contents: write
@@ -53,7 +47,6 @@ jobs:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           EMAIL_FROM: ${{ secrets.EMAIL_FROM }}
           ALERT_EMAIL: chemsseddine.hadiby@gmail.com
-          MAX_RENT_EUR: ${{ github.event.inputs.max_rent_eur || vars.MAX_RENT_EUR || '' }}
         run: python monitor_inli.py
       - name: Save listing and delivery history
         run: |
