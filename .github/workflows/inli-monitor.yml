@@ -2,8 +2,8 @@ name: Inli Paris new-listing alerts
 
 on:
   schedule:
-    # Run every 15 minutes, every day, including weekends.
-    - cron: "*/15 * * * *"
+    # Run every 15 minutes, offset from the start of each hour.
+    - cron: "7,22,37,52 * * * *"
   workflow_dispatch:
 
 permissions:
