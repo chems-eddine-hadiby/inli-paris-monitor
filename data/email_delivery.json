@@ -13,7 +13,8 @@
       "subject": "In'li Paris: 2 new apartment(s)",
       "listing_count": 2,
       "accepted_at": "2026-12-07T18:10:51Z",
-      "last_event": "accepted"
+      "last_event": "opened",
+      "last_checked_at": "2026-12-07T18:20:48Z"
     }
   ]
 }
