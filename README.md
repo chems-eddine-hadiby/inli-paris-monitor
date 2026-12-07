@@ -53,11 +53,3 @@ A successful API response means Resend accepted the email request; it does not b
 - If the listing page returns no recognizable listing URLs, the run fails and does not overwrite the saved listing history.
 - The monitor detects new URLs, not edits to details on already-known URLs.
 
-
-## Optional monthly rent filter
-
-When you manually start **Inli Paris new-listing alerts**, the **max_rent_eur** input lets you set a maximum monthly rent in euros. Leave it blank to receive alerts for all newly discovered listings. For example, enter `1300` to skip listings whose extracted monthly rent (charges included) is above €1,300.
-
-For scheduled runs, you can set a persistent repository variable named `MAX_RENT_EUR` under **Settings → Secrets and variables → Actions → Variables**. Leave that variable unset for no filter. A value entered when manually running the workflow takes priority over the repository variable.
-
-Listings with an unrecognized rent are kept so the filter does not accidentally hide a potentially suitable apartment; the email will show that the rent was not extracted. URLs excluded by an active price cap are still marked as seen, so changing the cap later applies to future new listings rather than replaying previously skipped ones.
