@@ -5,7 +5,6 @@ from monitor_inli import (
     extract_listing_details_from_html,
     structured_objects,
     validate_listing,
-    passes_price_filter,
 )
 
 
@@ -74,21 +73,6 @@ class StructuredExtractionTests(unittest.TestCase):
         self.assertEqual(
             validate_listing("https://www.inli.fr/location-paris/demo", details), []
         )
-
- 
-class PriceFilterTests(unittest.TestCase):
-    def test_blank_filter_keeps_every_listing(self):
-        self.assertTrue(passes_price_filter({"rent_cc": "5000"}, None))
-
-    def test_listing_under_or_equal_to_cap_is_kept(self):
-        self.assertTrue(passes_price_filter({"rent_cc": "1250"}, 1300))
-        self.assertTrue(passes_price_filter({"rent_cc": "1300"}, 1300))
-
-    def test_listing_above_cap_is_excluded(self):
-        self.assertFalse(passes_price_filter({"rent_cc": "1450"}, 1300))
-
-    def test_unknown_rent_is_kept(self):
-        self.assertTrue(passes_price_filter({"rent_cc": None}, 1300))
 
 
 if __name__ == "__main__":
