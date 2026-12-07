@@ -353,28 +353,6 @@ def record_email(email_id, subject, count):
 
 
 
-def configured_max_rent():
-    """Read an optional maximum monthly rent in EUR; blank means no filter."""
-    raw = os.getenv("MAX_RENT_EUR", "").strip()
-    if not raw:
-        return None
-    try:
-        value = float(raw.replace(",", "."))
-    except ValueError as exc:
-        raise ValueError("MAX_RENT_EUR must be a positive number in euros, or left blank.") from exc
-    if value <= 0:
-        raise ValueError("MAX_RENT_EUR must be greater than zero, or left blank.")
-    return value
-
-
-def passes_price_filter(details, max_rent):
-    """Keep unknown-price listings; exclude only listings proven above the cap."""
-    if max_rent is None:
-        return True
-    rent = number_value(details.get("rent_cc"))
-    return rent is None or rent <= max_rent
-
-
 def format_listing(url, title):
     details = extract_listing_details(url, title)
     warnings = validate_listing(url, details)
@@ -473,21 +451,10 @@ def main():
         known_urls = set(previous.get("urls", []))
         new_items = {url: title for url, title in current.items() if url not in known_urls}
         if new_items:
-            max_rent = configured_max_rent()
-            if max_rent is not None:
-                print(f"Maximum monthly rent filter enabled: {max_rent:g} EUR")
             text_blocks, html_blocks = [], []
             matched_count = 0
             for url, title in sorted(new_items.items()):
                 body, html_body, details = format_listing(url, title)
-                if not passes_price_filter(details, max_rent):
-                    print(
-                        f"Skipped above-budget listing ({details.get('rent_cc')} EUR > "
-                        f"{max_rent:g} EUR): {url}"
-                    )
-                    continue
-                if max_rent is not None and number_value(details.get("rent_cc")) is None:
-                    print(f"Kept listing because rent could not be extracted: {url}")
                 matched_count += 1
                 text_blocks.append(body)
                 html_blocks.append(html_body)
@@ -508,7 +475,7 @@ def main():
                 record_email(email_id, subject, matched_count)
                 print(f"Processed {matched_count} matching new listing(s).")
             else:
-                print("New URLs were found, but none passed the active price filter.")
+                print("New URLs were found, but no email was needed.")
         else:
             print(f"No new listings. Currently tracking {len(current)}.")
     else:
