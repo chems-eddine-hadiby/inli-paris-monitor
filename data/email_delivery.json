@@ -191,6 +191,13 @@
       "accepted_at": "2026-12-29T18:11:01Z",
       "last_event": "delivered",
       "last_checked_at": "2026-12-29T18:20:55Z"
+    },
+    {
+      "id": "01a2c6a5-6455-78c2-bfbc-778057e104e6",
+      "subject": "In'li Paris: 1 new apartment(s)",
+      "listing_count": 1,
+      "accepted_at": "2026-12-30T11:10:57Z",
+      "last_event": "accepted"
     }
   ]
 }
